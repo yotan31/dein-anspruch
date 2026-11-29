@@ -137,6 +137,49 @@ export function renderHero() {
    </div>
    ${crit ? `<button type="button" class="halert" data-tab="termine">${ic("bell")}${esc(crit.t)}: ${urgTxt(crit.d)}</button>` : next ? `<button type="button" class="hnext" data-tab="termine">${ic("cal")}Nächste Frist ${urgTxt(next.d)}</button>` : ""}
   </div>`;
+  zaehleSumme(s.cash);
+}
+
+/* Die Summe oben zählt zu ihrem neuen Wert, wenn sie sich ändert (beim ersten Anzeigen ab 0). So sieht man,
+   was eine Angabe bewirkt hat, z. B. „Bekommen wir schon“ angehakt: Die Summe sinkt sichtbar.
+   Nicht bei „Bewegung reduzieren“ und nicht, wenn sich nichts geändert hat. */
+let gezeigt = null,
+  lauf = 0,
+  anim = null;
+function zaehleSumme(ziel) {
+  const el = document.querySelector("#hero .figure");
+  if (!el) return;
+  // Läuft das Zählen schon zu diesem Wert, nach dem Neuzeichnen einfach weiterlaufen lassen
+  if (anim && anim.ziel === ziel) {
+    el.textContent = eur(anim.jetzt);
+    const bar = document.querySelector("#hero .track");
+    if (bar) bar.classList.add("neu");
+    return;
+  }
+  const von = gezeigt === null ? 0 : anim ? anim.jetzt : gezeigt;
+  gezeigt = ziel;
+  cancelAnimationFrame(lauf);
+  anim = null;
+  if (von === ziel) return;
+  let ruhig = false;
+  try {
+    ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) {}
+  if (ruhig) return;
+  const bar = document.querySelector("#hero .track");
+  if (bar) bar.classList.add("neu");
+  const a = { ziel, jetzt: von, start: performance.now(), dauer: 700 };
+  anim = a;
+  const schritt = (zeit) => {
+    const t = Math.min(1, (zeit - a.start) / a.dauer);
+    a.jetzt = Math.round(von + (ziel - von) * (1 - Math.pow(1 - t, 3)));
+    const f = document.querySelector("#hero .figure");
+    if (f) f.textContent = eur(a.jetzt);
+    if (t < 1) lauf = requestAnimationFrame(schritt);
+    else anim = null;
+  };
+  el.textContent = eur(von);
+  lauf = requestAnimationFrame(schritt);
 }
 
 /** Zeichnet die Reiter-Leiste; ausgeblendet im Fragebogen, Assistenten und Rechner. */

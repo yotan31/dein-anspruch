@@ -4239,3 +4239,54 @@ textarea.wq-langtext {
   flex: none;
   color: var(--warn);
 }
+
+/* ---------- Bewegung mit Bedeutung ----------
+   Nur dort, wo sie zeigt, was sich verändert hat: Beträge und Fortschritt wachsen zu ihrem neuen Wert,
+   Aufgeklapptes gleitet herein, Abgeschicktes bestätigt sich. Keine Deko-Animationen beim Scrollen.
+   Alles nur, wenn „Bewegung reduzieren“ nicht eingestellt ist. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Balken füllen sich zum neuen Stand (Fortschritt, Budgets, Zuzahlungen, Rechner) */
+  .fortschritt .track i,
+  .topf .track i,
+  .meter .track i,
+  .rbars .track i {
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Die Aufteilung der Summe oben wächst mit, wenn sich die Summe ändert */
+  .hero .track.neu i {
+    transform-origin: left center;
+    animation: wachsen 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero .track.neu i:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .hero .track.neu i:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .hero .track.neu i:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  @keyframes wachsen {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  /* Aufgeklapptes (Unterlagen, „Ausführlich erklärt“, Fragen, Unterschied) gleitet kurz herein */
+  details[open] > .akk-body,
+  .faq details[open] > :not(summary),
+  .unterschied[open] > .vergleich,
+  .kindkarte details[open] > dl {
+    animation: herein 0.2s ease-out;
+  }
+  @keyframes herein {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  /* Nächste Schritte und Nach-dem-Antrag-Bausteine erscheinen ruhig, wenn sie neu dazukommen */
+  .schritte li,
+  .folge {
+    animation: herein 0.25s ease-out both;
+  }
+}
